@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vieway Airlines</title>
+<style>
+body { margin:0; font-family:'Arial',sans-serif; background:#f4f4f8; color:#333; }
+header { background:#ff6f00; color:white; padding:15px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+.logo { font-size:28px; font-weight:bold; letter-spacing:1px; }
+nav { display:flex; gap:15px; }
+nav a { font-weight:bold; color:white; text-decoration:none; transition:0.3s;}
+nav a:hover { opacity:0.8; }
+.menu-toggle { display:none; font-size:28px; cursor:pointer; }
+@media(max-width:600px){
+  nav { display:none; flex-direction:column; width:100%; background:#ff6f00; position:absolute; top:60px; left:0; padding:10px 0; }
+  nav.show { display:flex; }
+  .menu-toggle { display:block; }
+}
+
+.hero { background:url('https://images.unsplash.com/photo-1502920514313-52581002a659?auto=format&fit=crop&w=1600&q=80') no-repeat center/cover; height:400px; display:flex; flex-direction:column; justify-content:center; align-items:center; color:white; text-align:center;}
+.hero h1 { font-size:36px; margin:0; text-shadow:2px 2px 8px rgba(0,0,0,0.5);}
+.hero p { font-size:18px; margin:15px 0 25px 0; text-shadow:1px 1px 6px rgba(0,0,0,0.5);}
+.hero button { background:#ff9f00; border:none; padding:14px 30px; font-size:18px; font-weight:bold; cursor:pointer; border-radius:6px; transition:0.3s;}
+.hero button:hover { background:#ffa733; transform:scale(1.05); }
+
+.search-form { background:white; max-width:95%; margin:-60px auto 40px auto; padding:25px; border-radius:12px; box-shadow:0 6px 25px rgba(0,0,0,0.15); display:flex; flex-wrap:wrap; gap:15px; justify-content:space-between;}
+.search-form input { padding:14px; font-size:16px; border-radius:6px; border:1px solid #ccc; flex:1 1 100%; }
+.passenger-counter { display:flex; align-items:center; gap:10px; }
+.passenger-counter button { padding:5px 12px; font-size:16px; cursor:pointer; border-radius:6px; border:1px solid #ccc; background:#ff6f00; color:white; transition:0.3s;}
+.passenger-counter button:hover { background:#ffa733; }
+.search-form button { background:#ff6f00; color:white; border:none; padding:14px 25px; font-size:16px; font-weight:bold; border-radius:6px; cursor:pointer; flex:1 1 100%; transition:0.3s;}
+.search-form button:hover { background:#ff7f33; transform:scale(1.02); }
+
+.results { max-width:1000px; margin:0 auto 50px auto; padding:0 15px; display:none; flex-direction:column; gap:15px;}
+.results table { width:100%; border-collapse:collapse; background:white; border-radius:8px; overflow:hidden; box-shadow:0 4px 15px rgba(0,0,0,0.1);}
+.results th, .results td { padding:12px 15px; text-align:left; border-bottom:1px solid #eee;}
+.results th { background:#ff6f00; color:white;}
+.results tr:hover { background:#fff4e6; }
+.book-btn { background:#ff9f00; color:white; padding:8px 14px; border:none; border-radius:5px; cursor:pointer; transition:0.3s;}
+.book-btn:hover { background:#ffa733; }
+
+.modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); justify-content:center; align-items:center; animation:fadeIn 0.3s; }
+.modal-content { background:white; padding:25px; border-radius:10px; max-width:400px; width:90%; text-align:center; box-shadow:0 5px 20px rgba(0,0,0,0.3); transform:translateY(-20px); animation:slideDown 0.3s forwards;}
+.modal-content h3 { margin-top:0; }
+.modal-content button { margin:10px 5px 0 5px; background:#ff6f00; color:white; border:none; padding:10px 20px; font-weight:bold; border-radius:6px; cursor:pointer; transition:0.3s;}
+.modal-content button:hover { background:#ffa733; }
+
+@keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+@keyframes slideDown { from {transform:translateY(-20px); opacity:0;} to {transform:translateY(0); opacity:1;} }
+@media(min-width:600px){
+    .search-form input { flex:1 1 30%; }
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">Vieway</div>
+<div class="menu-toggle">&#9776;</div>
+<nav>
+<a href="#">Рейси</a>
+<a href="#">Спецпропозиції</a>
+<a href="#">Про нас</a>
+<a href="#">Контакти</a>
+</nav>
+</header>
+
+<section class="hero">
+<h1>Забронюйте квитки швидко</h1>
+<p>Виберіть маршрут, дату та пасажирів — і вирушайте у подорож!</p>
+<button onclick="document.getElementById('from').focus()">Забронювати рейс</button>
+</section>
+
+<section class="search-form">
+<input type="text" placeholder="Місто вильоту" id="from">
+<input type="text" placeholder="Місто прибуття" id="to">
+<input type="date" id="depart">
+<input type="date" id="return">
+<div class="passenger-counter">
+<button onclick="changePassengers(-1)">-</button>
+<span id="passengers">1</span>
+<button onclick="changePassengers(1)">+</button>
+</div>
+<input type="text" id="promo" placeholder="Промокод (за наявності)">
+<button onclick="searchFlight()">Знайти рейс</button>
+</section>
+
+<section class="results" id="results">
+<h2>Знайдені рейси</h2>
+<table>
+<thead>
+<tr>
+<th>Від</th>
+<th>До</th>
+<th>Дата</th>
+<th>Час</th>
+<th>Ціна</th>
+<th>Дія</th>
+</tr>
+</thead>
+<tbody id="results-body">
+</tbody>
+</table>
+</section>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+<div class="modal-content">
+<h3>Підтвердити бронювання</h3>
+<p id="modal-text"></p>
+<button onclick="confirmBooking()">Підтвердити</button>
+<button onclick="closeModal()">Скасувати</button>
+</div>
+</div>
+
+<footer>
+<p>© 2025 Vieway Airlines. Всі права захищені.</p>
+<p><a href="#">Facebook</a> | <a href="#">Instagram</a> | <a href="#">Twitter</a></p>
+</footer>
+
+<script>
+const menuToggle = document.querySelector('.menu-toggle');
+const nav = document.querySelector('nav');
+menuToggle.addEventListener('click', () => { nav.classList.toggle('show'); });
+
+let passengers = 1;
+const passengersSpan = document.getElementById('passengers');
+function changePassengers(delta){
+    passengers = Math.max(1, passengers + delta);
+    passengersSpan.textContent = passengers;
+}
+
+const basePrice = 800; 
+const modal = document.getElementById('modal');
+const modalText = document.getElementById('modal-text');
+let currentBooking = {};
+
+function searchFlight() {
+    const from = document.getElementById('from').value;
+    const to = document.getElementById('to').value;
+    const depart = document.getElementById('depart').value;
+    const promo = document.getElementById('promo').value.trim().toUpperCase();
+
+    if (!from || !to || !depart) { alert('Будь ласка, заповніть всі обов\'язкові поля!'); return; }
+
+    const resultsSection = document.getElementById('results');
+    const resultsBody = document.getElementById('results-body');
+    resultsBody.innerHTML = '';
+
+    const flights = [ {time:'08:30'}, {time:'12:45'}, {time:'18:20'} ];
+
+    let discount = (promo==="INTERFACE2009" || promo==="MESMERIZER2024") ? 0.4 : 0;
+
+    flights.forEach(f=>{
+        let totalPrice = Math.round(basePrice * passengers * (1 - discount));
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${from}</td><td>${to}</td><td>${depart}</td><td>${f.time}</td><td>$${totalPrice}</td>
+        <td><button class="book-btn" onclick="openModal('${from}','${to}','${depart}','${f.time}',${totalPrice},${passengers},'${promo}')">Забронювати</button></td>`;
+        resultsBody.appendChild(tr);
+    });
+
+    resultsSection.style.display = 'flex';
+}
+
+function openModal(from,to,date,time,price,passengers,promo){
+    currentBooking = {from,to,date,time,price,passengers,promo};
+    let promoText = (promo==="INTERFACE2009" || promo==="MESMERIZER2024") ? "<br>Промокод застосовано!" : "";
+    modalText.innerHTML = `Маршрут: ${from} → ${to}<br>Дата: ${date}<br>Час: ${time}<br>Пасажири: ${passengers}<br>Загальна ціна: $${price}${promoText}`;
+    modal.style.display = 'flex';
+}
+
+function confirmBooking(){
+    let promoMsg = (currentBooking.promo==="INTERFACE2009" || currentBooking.promo==="MESMERIZER2024") ? " (зі знижкою за промокодом!)" : "";
+    alert(`Бронювання успішне!\nМаршрут: ${currentBooking.from} → ${currentBooking.to}\nДата: ${currentBooking.date}\nЧас: ${currentBooking.time}\nПасажири: ${currentBooking.passengers}\nЦіна: $${currentBooking.price}${promoMsg}`);
+    modal.style.display = 'none';
+}
+
+function closeModal(){ modal.style.display = 'none'; }
+window.onclick = function(event){ if(event.target == modal){ modal.style.display='none'; } }
+</script>
+
+</body>
+</html>
